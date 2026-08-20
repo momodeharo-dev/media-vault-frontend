@@ -1,9 +1,20 @@
+import { Routes, Route } from "react-router-dom";
+
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
+import LibraryPage from "./pages/LibraryPage";
+import BrowsePage from "./pages/BrowsePage";
+
 function App() {
   return (
-    <div>
-      <h1>Media Vault</h1>
-      <p>Track your favorite movies, TV shows, and books.</p>
-    </div>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      <Route path="/library" element={<LibraryPage />} />
+      <Route path="/browse" element={<BrowsePage />} />
+    </Routes>
   );
 }
 
