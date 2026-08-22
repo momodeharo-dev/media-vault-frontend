@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
+import IsPrivate from "./components/IsPrivate";
 
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -15,10 +16,21 @@ function App() {
 
       <Routes>
         <Route path="/" element={<HomePage />} />
+
         <Route path="/login" element={<LoginPage />} />
+
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/library" element={<LibraryPage />} />
+
         <Route path="/browse" element={<BrowsePage />} />
+
+        <Route
+          path="/library"
+          element={
+            <IsPrivate>
+              <LibraryPage />
+            </IsPrivate>
+          }
+        />
       </Routes>
     </>
   );
