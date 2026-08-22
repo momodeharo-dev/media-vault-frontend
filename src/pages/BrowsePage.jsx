@@ -19,6 +19,7 @@ function BrowsePage() {
     }
 
     setIsLoading(true);
+    setResults([]);
 
     try {
       let url = "";
@@ -29,6 +30,10 @@ function BrowsePage() {
 
       if (mediaType === "show") {
         url = "http://localhost:5005/api/tmdb/shows";
+      }
+
+      if (mediaType === "book") {
+        url = "http://localhost:5005/api/books";
       }
 
       const response = await axios.get(url, {
@@ -50,37 +55,62 @@ function BrowsePage() {
     const token = localStorage.getItem("authToken");
 
     try {
-      const mediaResponse = await axios.post(
-        "http://localhost:5005/api/media",
-        {
-          title:
-            mediaType === "movie"
-              ? item.title
-              : item.name,
+      let mediaData;
 
-          description: item.overview,
-
+      if (mediaType === "movie") {
+        mediaData = {
+          title: item.title,
+          description: item.overview || "",
           imageUrl: item.poster_path
             ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
             : "",
-
-          mediaType: mediaType,
-
+          mediaType: "movie",
           genres: [],
-
-          releaseYear:
-            mediaType === "movie"
-              ? item.release_date
-                ? Number(item.release_date.substring(0, 4))
-                : undefined
-              : item.first_air_date
-              ? Number(item.first_air_date.substring(0, 4))
-              : undefined,
-
+          releaseYear: item.release_date
+            ? Number(item.release_date.substring(0, 4))
+            : undefined,
           externalId: String(item.id),
-
           externalSource: "tmdb",
-        },
+        };
+      }
+
+      if (mediaType === "show") {
+        mediaData = {
+          title: item.name,
+          description: item.overview || "",
+          imageUrl: item.poster_path
+            ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
+            : "",
+          mediaType: "show",
+          genres: [],
+          releaseYear: item.first_air_date
+            ? Number(item.first_air_date.substring(0, 4))
+            : undefined,
+          externalId: String(item.id),
+          externalSource: "tmdb",
+        };
+      }
+
+      if (mediaType === "book") {
+        mediaData = {
+          title: item.title,
+          description: item.author_name
+            ? `By ${item.author_name.join(", ")}`
+            : "",
+          imageUrl: item.cover_i
+            ? `https://covers.openlibrary.org/b/id/${item.cover_i}-L.jpg`
+            : "",
+          mediaType: "book",
+          genres: [],
+          releaseYear: item.first_publish_year || undefined,
+          externalId: item.key || "",
+          externalSource: "open-library",
+        };
+      }
+
+      const mediaResponse = await axios.post(
+        "http://localhost:5005/api/media",
+        mediaData,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -115,6 +145,61 @@ function BrowsePage() {
     }
   };
 
+  const getTitle = (item) => {
+    if (mediaType === "movie") {
+      return item.title;
+    }
+
+    if (mediaType === "show") {
+      return item.name;
+    }
+
+    if (mediaType === "book") {
+      return item.title;
+    }
+  };
+
+  const getImage = (item) => {
+    if (
+      (mediaType === "movie" || mediaType === "show") &&
+      item.poster_path
+    ) {
+      return `https://image.tmdb.org/t/p/w500${item.poster_path}`;
+    }
+
+    if (mediaType === "book" && item.cover_i) {
+      return `https://covers.openlibrary.org/b/id/${item.cover_i}-L.jpg`;
+    }
+
+    return "";
+  };
+
+  const getDescription = (item) => {
+    if (mediaType === "movie" || mediaType === "show") {
+      return item.overview || "No description available.";
+    }
+
+    if (mediaType === "book") {
+      return item.author_name
+        ? `By ${item.author_name.join(", ")}`
+        : "Author unknown";
+    }
+  };
+
+  const getReleaseInfo = (item) => {
+    if (mediaType === "movie") {
+      return item.release_date || "Unknown";
+    }
+
+    if (mediaType === "show") {
+      return item.first_air_date || "Unknown";
+    }
+
+    if (mediaType === "book") {
+      return item.first_publish_year || "Unknown";
+    }
+  };
+
   return (
     <div className="page-container">
       <h1>Browse Media</h1>
@@ -125,11 +210,9 @@ function BrowsePage() {
 
           <input
             type="text"
-            placeholder="Search for a movie or TV show..."
+            placeholder="Search for a movie, TV show, or book..."
             value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
-            }
+            onChange={(event) => setSearch(event.target.value)}
           />
         </div>
 
@@ -138,62 +221,65 @@ function BrowsePage() {
 
           <select
             value={mediaType}
-            onChange={(event) =>
-              setMediaType(event.target.value)
-            }
+            onChange={(event) => {
+              setMediaType(event.target.value);
+              setResults([]);
+            }}
           >
             <option value="movie">Movies</option>
             <option value="show">TV Shows</option>
+            <option value="book">Books</option>
           </select>
         </div>
 
-        <button type="submit">
-          Search
-        </button>
+        <button type="submit">Search</button>
       </form>
 
       {isLoading && <p>Searching...</p>}
 
       <div className="media-grid">
-        {results.map((item) => (
-          <div className="media-card" key={item.id}>
-            {item.poster_path && (
-              <img
-                src={`https://image.tmdb.org/t/p/w500${item.poster_path}`}
-                alt={
-                  mediaType === "movie"
-                    ? item.title
-                    : item.name
-                }
-              />
-            )}
+        {results.map((item) => {
+          const image = getImage(item);
 
-            <h2>
-              {mediaType === "movie"
-                ? item.title
-                : item.name}
-            </h2>
+          return (
+            <div
+              className="media-card"
+              key={
+                mediaType === "book"
+                  ? item.key
+                  : item.id
+              }
+            >
+              {image && (
+                <img
+                  src={image}
+                  alt={getTitle(item)}
+                />
+              )}
 
-            <p>{item.overview}</p>
+              <h2>{getTitle(item)}</h2>
 
-            <p>
-              Release:{" "}
-              {mediaType === "movie"
-                ? item.release_date || "Unknown"
-                : item.first_air_date || "Unknown"}
-            </p>
+              <p>{getDescription(item)}</p>
 
-            {user && (
-              <button
-                onClick={() =>
-                  handleAddToLibrary(item)
-                }
-              >
-                Add to My Library
-              </button>
-            )}
-          </div>
-        ))}
+              <p>
+                {mediaType === "book"
+                  ? "First Published"
+                  : "Release"}
+                : {getReleaseInfo(item)}
+              </p>
+
+              {user && (
+                <button
+                  onClick={() =>
+                    handleAddToLibrary(item)
+                  }
+                >
+                  Add to My Library
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
