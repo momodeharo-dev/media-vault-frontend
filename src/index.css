@@ -11,7 +11,6 @@
   --muted: #a9b3c1;
   --accent: #7c5cff;
   --accent-hover: #9177ff;
-  --danger: #d9534f;
 }
 
 body {
@@ -196,67 +195,81 @@ textarea {
   text-align: center;
 }
 
+/* MEDIA GRID */
+
 .media-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 24px;
-
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 26px 18px;
+  align-items: start;
   margin-top: 30px;
 }
 
+/* MEDIA CARD */
+
 .media-card {
-  overflow: hidden;
-
-  padding: 18px;
-
-  background-color: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.24);
+  background-color: transparent;
+  border: none;
+  border-radius: 12px;
+  padding: 0;
+  overflow: visible;
+  box-shadow: none;
 
   transition:
-    transform 0.2s,
-    border-color 0.2s,
-    box-shadow 0.2s;
+    transform 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .media-card:hover {
   transform: translateY(-5px);
-
-  border-color: rgba(124, 92, 255, 0.7);
-
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
 }
+
+/* POSTER / COVER */
 
 .media-card img {
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
+  display: block;
 
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 
   border-radius: 10px;
 
-  background-color: #0f141c;
+  background-color: #111722;
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
-.media-card h2 {
-  margin-top: 0;
-  margin-bottom: 10px;
+/* CARD TEXT */
 
-  font-size: 21px;
+.media-card h2 {
+  margin: 0 0 7px 0;
+
+  font-size: 16px;
+  line-height: 1.3;
+
+  color: var(--text);
 }
 
 .media-card p {
-  line-height: 1.55;
+  margin: 0 0 7px 0;
+
+  line-height: 1.45;
+  font-size: 14px;
+
+  color: var(--muted);
 }
 
 .media-card a {
   display: inline-block;
-  margin-bottom: 10px;
+
+  margin-top: 4px;
+  margin-bottom: 8px;
 
   color: #b9a9ff;
+
+  font-size: 14px;
   font-weight: bold;
   text-decoration: none;
 }
@@ -265,12 +278,32 @@ textarea {
   text-decoration: underline;
 }
 
+.media-card button {
+  width: 100%;
+  margin-top: 9px;
+
+  padding: 9px 12px;
+
+  font-size: 14px;
+}
+
+.media-card textarea {
+  min-height: 90px;
+}
+
+/* BUTTON GROUPS */
+
 .button-group {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 
-  margin-top: 16px;
+  margin-top: 12px;
+}
+
+.button-group button {
+  width: auto;
+  flex: 1;
 }
 
 .button-group button:last-child {
@@ -280,6 +313,8 @@ textarea {
 .button-group button:last-child:hover {
   background-color: #3d4858;
 }
+
+/* FILTERS */
 
 .filter-buttons {
   display: flex;
@@ -302,6 +337,8 @@ textarea {
   max-width: 520px;
   margin-bottom: 20px;
 }
+
+/* MEDIA DETAILS */
 
 .media-details {
   display: flex;
@@ -333,6 +370,14 @@ textarea {
   color: var(--text);
 }
 
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}
+
 @media (max-width: 700px) {
   nav {
     padding: 16px 20px;
@@ -360,7 +405,8 @@ textarea {
   }
 
   .media-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
   }
 
   .media-details {
@@ -374,5 +420,24 @@ textarea {
 
   form {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 430px) {
+  .media-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .media-card h2 {
+    font-size: 14px;
+  }
+
+  .media-card p {
+    font-size: 12px;
+  }
+
+  .media-card button {
+    font-size: 12px;
+    padding: 8px;
   }
 }
