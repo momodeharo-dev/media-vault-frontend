@@ -1,8 +1,9 @@
 import { useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 
 import { AuthContext } from "../context/AuthContext";
+import API_URL from "../config";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
@@ -17,24 +18,29 @@ function LoginPage() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5005/auth/login",
+        `${API_URL}/auth/login`,
         {
           email,
           password,
         }
       );
 
-      localStorage.setItem("authToken", response.data.authToken);
+      localStorage.setItem(
+        "authToken",
+        response.data.authToken
+      );
 
       await verifyUser();
-
-      alert("Login successful!");
 
       navigate("/library");
     } catch (error) {
       console.error(error);
 
-      alert("There was an error logging in.");
+      if (error.response?.data?.message) {
+        alert(error.response.data.message);
+      } else {
+        alert("There was an error logging in.");
+      }
     }
   };
 
@@ -50,7 +56,9 @@ function LoginPage() {
             <input
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) =>
+                setEmail(event.target.value)
+              }
               required
             />
           </div>
@@ -61,13 +69,22 @@ function LoginPage() {
             <input
               type="password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) =>
+                setPassword(event.target.value)
+              }
               required
             />
           </div>
 
-          <button type="submit">Login</button>
+          <button type="submit">
+            Login
+          </button>
         </form>
+
+        <p>
+          Don't have an account?{" "}
+          <Link to="/signup">Sign Up</Link>
+        </p>
       </div>
     </div>
   );

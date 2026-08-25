@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import axios from "axios";
 
 import { AuthContext } from "../context/AuthContext";
+import API_URL from "../config";
 
 function BrowsePage() {
   const [search, setSearch] = useState("");
@@ -14,7 +15,9 @@ function BrowsePage() {
   const handleSearch = async (event) => {
     event.preventDefault();
 
-    if (!search.trim()) {
+    const searchTerm = search.trim();
+
+    if (!searchTerm) {
       return;
     }
 
@@ -22,23 +25,19 @@ function BrowsePage() {
     setResults([]);
 
     try {
-      let url = "";
+      let url;
 
       if (mediaType === "movie") {
-        url = "http://localhost:5005/api/tmdb/movies";
-      }
-
-      if (mediaType === "show") {
-        url = "http://localhost:5005/api/tmdb/shows";
-      }
-
-      if (mediaType === "book") {
-        url = "http://localhost:5005/api/books";
+        url = `${API_URL}/api/tmdb/movies`;
+      } else if (mediaType === "show") {
+        url = `${API_URL}/api/tmdb/shows`;
+      } else {
+        url = `${API_URL}/api/books`;
       }
 
       const response = await axios.get(url, {
         params: {
-          query: search,
+          query: searchTerm,
         },
       });
 
@@ -72,9 +71,7 @@ function BrowsePage() {
           externalId: String(item.id),
           externalSource: "tmdb",
         };
-      }
-
-      if (mediaType === "show") {
+      } else if (mediaType === "show") {
         mediaData = {
           title: item.name,
           description: item.overview || "",
@@ -89,9 +86,7 @@ function BrowsePage() {
           externalId: String(item.id),
           externalSource: "tmdb",
         };
-      }
-
-      if (mediaType === "book") {
+      } else {
         mediaData = {
           title: item.title,
           description: item.author_name
@@ -109,7 +104,7 @@ function BrowsePage() {
       }
 
       const mediaResponse = await axios.post(
-        "http://localhost:5005/api/media",
+        `${API_URL}/api/media`,
         mediaData,
         {
           headers: {
@@ -119,7 +114,7 @@ function BrowsePage() {
       );
 
       await axios.post(
-        "http://localhost:5005/api/library",
+        `${API_URL}/api/library`,
         {
           mediaItem: mediaResponse.data._id,
           status: "want-to-try",
@@ -146,17 +141,11 @@ function BrowsePage() {
   };
 
   const getTitle = (item) => {
-    if (mediaType === "movie") {
-      return item.title;
-    }
-
     if (mediaType === "show") {
       return item.name;
     }
 
-    if (mediaType === "book") {
-      return item.title;
-    }
+    return item.title;
   };
 
   const getImage = (item) => {
@@ -175,15 +164,13 @@ function BrowsePage() {
   };
 
   const getDescription = (item) => {
-    if (mediaType === "movie" || mediaType === "show") {
-      return item.overview || "No description available.";
-    }
-
     if (mediaType === "book") {
       return item.author_name
         ? `By ${item.author_name.join(", ")}`
         : "Author unknown";
     }
+
+    return item.overview || "No description available.";
   };
 
   const getReleaseInfo = (item) => {
@@ -195,9 +182,7 @@ function BrowsePage() {
       return item.first_air_date || "Unknown";
     }
 
-    if (mediaType === "book") {
-      return item.first_publish_year || "Unknown";
-    }
+    return item.first_publish_year || "Unknown";
   };
 
   return (
@@ -238,18 +223,16 @@ function BrowsePage() {
       {isLoading && <p>Searching...</p>}
 
       <div className="media-grid">
-        {results.map((item) => {
+        {results.map((item, index) => {
           const image = getImage(item);
 
+          const itemKey =
+            mediaType === "book"
+              ? item.key || `${item.title}-${index}`
+              : item.id;
+
           return (
-            <div
-              className="media-card"
-              key={
-                mediaType === "book"
-                  ? item.key
-                  : item.id
-              }
-            >
+            <div className="media-card" key={itemKey}>
               {image && (
                 <img
                   src={image}
@@ -270,9 +253,7 @@ function BrowsePage() {
 
               {user && (
                 <button
-                  onClick={() =>
-                    handleAddToLibrary(item)
-                  }
+                  onClick={() => handleAddToLibrary(item)}
                 >
                   Add to My Library
                 </button>

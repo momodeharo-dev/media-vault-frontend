@@ -1,6 +1,8 @@
 import { createContext, useEffect, useState } from "react";
 import axios from "axios";
 
+import API_URL from "../config";
+
 const AuthContext = createContext();
 
 function AuthProvider({ children }) {
@@ -18,7 +20,7 @@ function AuthProvider({ children }) {
 
     try {
       const response = await axios.get(
-        "http://localhost:5005/auth/verify",
+        `${API_URL}/auth/verify`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

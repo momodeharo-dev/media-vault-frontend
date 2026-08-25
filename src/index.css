@@ -16,12 +16,17 @@ nav {
   padding: 18px 30px;
   background-color: white;
   border-bottom: 1px solid #ddd;
+  flex-wrap: wrap;
 }
 
 nav a {
   text-decoration: none;
   color: #222;
   font-weight: bold;
+}
+
+nav a:hover {
+  text-decoration: underline;
 }
 
 nav button {
@@ -47,11 +52,19 @@ textarea {
   width: 100%;
   padding: 10px;
   margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
 }
 
 button {
   padding: 10px 16px;
   cursor: pointer;
+  border: none;
+  border-radius: 5px;
+}
+
+button:hover {
+  opacity: 0.9;
 }
 
 .page-container {
@@ -75,6 +88,21 @@ button {
 
 .media-card h2 {
   margin-top: 0;
+}
+
+.media-card p {
+  line-height: 1.5;
+}
+
+.media-card img {
+  width: 100%;
+  border-radius: 6px;
+  margin-bottom: 15px;
+}
+
+.media-card textarea {
+  min-height: 90px;
+  resize: vertical;
 }
 
 .hero {
@@ -117,21 +145,14 @@ label {
   display: flex;
   gap: 10px;
   margin-top: 15px;
-}
-
-.media-card p {
-  line-height: 1.5;
-}
-
-.media-card textarea {
-  min-height: 90px;
-  resize: vertical;
+  flex-wrap: wrap;
 }
 
 .filter-buttons {
   display: flex;
   gap: 10px;
   margin-bottom: 25px;
+  flex-wrap: wrap;
 }
 
 .filter-buttons button {
@@ -153,12 +174,6 @@ label {
   width: 100%;
 }
 
-.media-card img {
-  width: 100%;
-  border-radius: 6px;
-  margin-bottom: 15px;
-}
-
 .media-details {
   display: flex;
   gap: 30px;
@@ -176,4 +191,41 @@ label {
 
 .media-details p {
   line-height: 1.6;
+}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+  nav {
+    padding: 15px 20px;
+    gap: 12px;
+  }
+
+  .page-container {
+    padding: 20px;
+  }
+
+  .hero {
+    padding: 30px 20px;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .media-details {
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .media-details img {
+    width: 100%;
+  }
+
+  form {
+    max-width: 100%;
+  }
+
+  .media-grid {
+    grid-template-columns: 1fr;
+  }
 }

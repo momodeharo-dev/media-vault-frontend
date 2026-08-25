@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 
+import API_URL from "../config";
+
 function LibraryPage() {
   const [libraryEntries, setLibraryEntries] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -12,16 +14,20 @@ function LibraryPage() {
   const [notes, setNotes] = useState("");
   const [favorite, setFavorite] = useState(false);
 
-  const getLibrary = async () => {
+  const getAuthHeaders = () => {
     const token = localStorage.getItem("authToken");
 
+    return {
+      Authorization: `Bearer ${token}`,
+    };
+  };
+
+  const getLibrary = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:5005/api/library",
+        `${API_URL}/api/library`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getAuthHeaders(),
         }
       );
 
@@ -56,21 +62,17 @@ function LibraryPage() {
   const handleUpdate = async (event, entryId) => {
     event.preventDefault();
 
-    const token = localStorage.getItem("authToken");
-
     try {
       await axios.put(
-        `http://localhost:5005/api/library/${entryId}`,
+        `${API_URL}/api/library/${entryId}`,
         {
           status,
-          rating: rating ? Number(rating) : undefined,
+          rating: rating === "" ? undefined : Number(rating),
           notes,
           favorite,
         },
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getAuthHeaders(),
         }
       );
 
@@ -90,15 +92,19 @@ function LibraryPage() {
   };
 
   const handleDelete = async (entryId) => {
-    const token = localStorage.getItem("authToken");
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this item from your library?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
 
     try {
       await axios.delete(
-        `http://localhost:5005/api/library/${entryId}`,
+        `${API_URL}/api/library/${entryId}`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getAuthHeaders(),
         }
       );
 

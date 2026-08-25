@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 
+import API_URL from "../config";
+
 function MediaDetailsPage() {
   const { mediaId } = useParams();
 
@@ -12,7 +14,7 @@ function MediaDetailsPage() {
     const getMediaItem = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5005/api/media/${mediaId}`
+          `${API_URL}/api/media/${mediaId}`
         );
 
         setMediaItem(response.data);
