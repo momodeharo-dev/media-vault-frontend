@@ -1,6 +1,15 @@
+import { Link } from "react-router-dom";
+
 function MediaCard({ item, user, onAddToLibrary }) {
   return (
     <div className="media-card">
+      {item.imageUrl && (
+        <img
+          src={item.imageUrl}
+          alt={item.title}
+        />
+      )}
+
       <h2>{item.title}</h2>
 
       <p>Type: {item.mediaType}</p>
@@ -15,6 +24,10 @@ function MediaCard({ item, user, onAddToLibrary }) {
           ? item.genres.join(", ")
           : "No genres"}
       </p>
+
+      <Link to={`/media/${item._id}`}>
+        View Details
+      </Link>
 
       {user && (
         <button onClick={() => onAddToLibrary(item._id)}>

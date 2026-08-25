@@ -8,6 +8,7 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import LibraryPage from "./pages/LibraryPage";
 import BrowsePage from "./pages/BrowsePage";
+import MediaDetailsPage from "./pages/MediaDetailsPage";
 
 function App() {
   return (
@@ -22,6 +23,11 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
 
         <Route path="/browse" element={<BrowsePage />} />
+
+        <Route
+          path="/media/:mediaId"
+          element={<MediaDetailsPage />}
+        />
 
         <Route
           path="/library"

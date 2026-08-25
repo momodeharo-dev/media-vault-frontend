@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
 
 function LibraryPage() {
@@ -79,7 +80,12 @@ function LibraryPage() {
       getLibrary();
     } catch (error) {
       console.error(error);
-      alert("There was an error updating this item.");
+
+      if (error.response?.data?.message) {
+        alert(error.response.data.message);
+      } else {
+        alert("There was an error updating this item.");
+      }
     }
   };
 
@@ -101,7 +107,12 @@ function LibraryPage() {
       getLibrary();
     } catch (error) {
       console.error(error);
-      alert("There was an error removing this item.");
+
+      if (error.response?.data?.message) {
+        alert(error.response.data.message);
+      } else {
+        alert("There was an error removing this item.");
+      }
     }
   };
 
@@ -123,9 +134,22 @@ function LibraryPage() {
         <div className="media-grid">
           {libraryEntries.map((entry) => (
             <div className="media-card" key={entry._id}>
+              {entry.mediaItem.imageUrl && (
+                <img
+                  src={entry.mediaItem.imageUrl}
+                  alt={entry.mediaItem.title}
+                />
+              )}
+
               <h2>{entry.mediaItem.title}</h2>
 
-              <p>Type: {entry.mediaItem.mediaType}</p>
+              <Link to={`/media/${entry.mediaItem._id}`}>
+                View Details
+              </Link>
+
+              <p>
+                <strong>Type:</strong> {entry.mediaItem.mediaType}
+              </p>
 
               {editingEntryId === entry._id ? (
                 <form
@@ -213,22 +237,26 @@ function LibraryPage() {
                 </form>
               ) : (
                 <>
-                  <p>Status: {entry.status}</p>
+                  <p>
+                    <strong>Status:</strong> {entry.status}
+                  </p>
 
                   <p>
-                    Rating:{" "}
+                    <strong>Rating:</strong>{" "}
                     {entry.rating
                       ? `${entry.rating}/10`
                       : "Not rated"}
                   </p>
 
                   <p>
-                    Favorite:{" "}
+                    <strong>Favorite:</strong>{" "}
                     {entry.favorite ? "Yes" : "No"}
                   </p>
 
                   {entry.notes && (
-                    <p>Notes: {entry.notes}</p>
+                    <p>
+                      <strong>Notes:</strong> {entry.notes}
+                    </p>
                   )}
 
                   <div className="button-group">
