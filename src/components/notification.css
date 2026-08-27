@@ -1,0 +1,148 @@
+
+.notification {
+  position: fixed;
+  top: 90px;
+  right: 25px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+
+  width: 360px;
+  max-width: calc(100vw - 40px);
+
+  padding: 16px 18px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(26, 34, 48, 0.98),
+      rgba(15, 20, 28, 0.98)
+    );
+
+  border: 1px solid #283241;
+  border-radius: 12px;
+
+  color: #f5f7fa;
+
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, 0.45);
+
+  animation: notificationSlideIn 0.25s ease;
+}
+
+.notification-success {
+  border-left: 4px solid #7c5cff;
+}
+
+.notification-error {
+  border-left: 4px solid #d85c5c;
+}
+
+.notification-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.notification-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 9px;
+
+  background-color: rgba(124, 92, 255, 0.16);
+
+  color: #b9a9ff;
+
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.notification-error .notification-icon {
+  background-color: rgba(216, 92, 92, 0.15);
+
+  color: #ff8c8c;
+}
+
+.notification-title {
+  margin: 0 0 4px;
+
+  color: #f5f7fa;
+
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.notification-message {
+  margin: 0;
+
+  color: #a9b3c1;
+
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.notification-close {
+  flex-shrink: 0;
+
+  margin: 0;
+  padding: 0;
+
+  width: 25px;
+  height: 25px;
+
+  background: transparent;
+
+  border: none;
+
+  color: #778293;
+
+  font-size: 20px;
+  line-height: 1;
+
+  cursor: pointer;
+
+  box-shadow: none;
+}
+
+.notification-close:hover {
+  background: transparent;
+
+  color: white;
+
+  transform: none;
+
+  box-shadow: none;
+}
+
+@keyframes notificationSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .notification {
+    top: 80px;
+    right: 15px;
+    left: 15px;
+
+    width: auto;
+    max-width: none;
+  }
+}

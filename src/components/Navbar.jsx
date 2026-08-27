@@ -15,20 +15,47 @@ function Navbar() {
 
   return (
     <nav>
-      <Link to="/">Home</Link>
-      <Link to="/browse">Browse</Link>
+      <Link to="/" className="brand">
+        <span className="brand-icon">MV</span>
 
-      {user && <Link to="/library">My Library</Link>}
+        <span className="brand-text">
+          Media Vault
+        </span>
+      </Link>
 
-      {!user && <Link to="/login">Login</Link>}
+      <div className="nav-links">
+        <Link to="/">Home</Link>
+        <Link to="/browse">Browse</Link>
 
-      {!user && <Link to="/signup">Sign Up</Link>}
+        {user && (
+          <Link to="/library">
+            My Library
+          </Link>
+        )}
+      </div>
 
-      {user && (
-        <button onClick={handleLogout}>
-          Logout
-        </button>
-      )}
+      <div className="nav-actions">
+        {!user && (
+          <Link to="/login">
+            Login
+          </Link>
+        )}
+
+        {!user && (
+          <Link
+            to="/signup"
+            className="signup-link"
+          >
+            Sign Up
+          </Link>
+        )}
+
+        {user && (
+          <button onClick={handleLogout}>
+            Logout
+          </button>
+        )}
+      </div>
     </nav>
   );
 }

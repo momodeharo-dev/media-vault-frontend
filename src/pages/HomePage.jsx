@@ -5,6 +5,7 @@ import axios from "axios";
 import { AuthContext } from "../context/AuthContext";
 import API_URL from "../config";
 
+
 function HomePage() {
   const { user } = useContext(AuthContext);
 
@@ -56,6 +57,129 @@ function HomePage() {
 
     getHomeData();
   }, [user]);
+
+  const getLibrary = async () => {
+    if (!user) {
+      return;
+    }
+
+    const token = localStorage.getItem("authToken");
+
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/library`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setLibraryEntries(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const addMediaToLibrary = async (mediaData) => {
+    const token = localStorage.getItem("authToken");
+
+    try {
+      const mediaResponse = await axios.post(
+        `${API_URL}/api/media`,
+        mediaData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      await axios.post(
+        `${API_URL}/api/library`,
+        {
+          mediaItem: mediaResponse.data._id,
+          status: "want-to-try",
+          favorite: false,
+          notes: "",
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      alert("Added to your library!");
+
+      getLibrary();
+    } catch (error) {
+      console.error(error);
+
+      if (error.response?.data?.message) {
+        alert(error.response.data.message);
+      } else {
+        alert("There was an error adding this item.");
+      }
+    }
+  };
+
+  const handleAddMovie = (movie) => {
+    const mediaData = {
+      title: movie.title,
+      description: movie.overview || "",
+      imageUrl: movie.poster_path
+        ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+        : "",
+      mediaType: "movie",
+      genres: [],
+      releaseYear: movie.release_date
+        ? Number(movie.release_date.substring(0, 4))
+        : undefined,
+      externalId: String(movie.id),
+      externalSource: "tmdb",
+    };
+
+    addMediaToLibrary(mediaData);
+  };
+
+  const handleAddShow = (show) => {
+    const mediaData = {
+      title: show.name,
+      description: show.overview || "",
+      imageUrl: show.poster_path
+        ? `https://image.tmdb.org/t/p/w500${show.poster_path}`
+        : "",
+      mediaType: "show",
+      genres: [],
+      releaseYear: show.first_air_date
+        ? Number(show.first_air_date.substring(0, 4))
+        : undefined,
+      externalId: String(show.id),
+      externalSource: "tmdb",
+    };
+
+    addMediaToLibrary(mediaData);
+  };
+
+  const handleAddBook = (book) => {
+    const mediaData = {
+      title: book.title,
+      description: book.author_name
+        ? `By ${book.author_name.join(", ")}`
+        : "",
+      imageUrl: book.cover_i
+        ? `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg`
+        : "",
+      mediaType: "book",
+      genres: [],
+      releaseYear: book.first_publish_year || undefined,
+      externalId: book.key || "",
+      externalSource: "open-library",
+    };
+
+    addMediaToLibrary(mediaData);
+  };
 
   const inProgress = libraryEntries.filter(
     (entry) => entry.status === "in-progress"
@@ -220,6 +344,15 @@ function HomePage() {
                       ? movie.release_date.substring(0, 4)
                       : "Unknown"}
                   </p>
+
+                  {user && (
+                    <button
+                      className="home-add-button"
+                      onClick={() => handleAddMovie(movie)}
+                    >
+                      Add to Library
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -262,6 +395,15 @@ function HomePage() {
                       ? show.first_air_date.substring(0, 4)
                       : "Unknown"}
                   </p>
+
+                  {user && (
+                    <button
+                      className="home-add-button"
+                      onClick={() => handleAddShow(show)}
+                    >
+                      Add to Library
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -304,6 +446,15 @@ function HomePage() {
                       ? book.author_name[0]
                       : "Unknown author"}
                   </p>
+
+                  {user && (
+                    <button
+                      className="home-add-button"
+                      onClick={() => handleAddBook(book)}
+                    >
+                      Add to Library
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
